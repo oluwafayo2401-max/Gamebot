@@ -8,9 +8,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip the newest zip in the repo root
+      - name: Unzip the newest zip in the repo root (highest version number wins)
         run: |
-          ZIP=$(ls *.zip | sort -V | tail -1)
+          ZIP=$(for f in *.zip; do n=$(echo "$f" | grep -oE '[0-9]+' | tail -1); echo "$n $f"; done | sort -n | tail -1 | cut -d' ' -f2-)
           echo "Building from $ZIP"
           mkdir src
           unzip -q "$ZIP" -d src
@@ -26,6 +26,5 @@ jobs:
         run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: tapbot-debug-apk
+          name: gamebot-debug-apk
           path: src/app/build/outputs/apk/debug/*.apk
-          
